@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>صفحة رومانسية</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Amiri:wght@400;700&family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+            background-color: #ffe6f0; /* لون وردي هادئ */
+            color: #333;
+            direction: rtl;
+            overflow-x: hidden;
+            cursor: pointer; /* للإشارة إلى أن الصفحة قابلة للضغط */
+        }
+        .login-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 230, 240, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 1s ease;
+        }
+        .login-container.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .login-form {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .login-form .title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.5em;
+            color: #ff69b4;
+            margin-bottom: 10px;
+        }
+        input[type="password"] {
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            width: 200px;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #ff69b4;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #ff1493;
+        }
+        .hint {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 10px;
+            line-height: 1.4;
+        }
+        .error {
+            color: red;
+            font-size: 0.9em;
+            margin: 10px 0;
+            display: none;
+        }
+        .content {
+            opacity: 0;
+            transition: opacity 1s ease;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .content.show {
+            opacity: 1;
+        }
+        .welcome-message {
+            text-align: center;
+            font-size: 1.2em;
+            color: #ff69b4;
+            margin-bottom: 20px;
+            font-family: 'Amiri', serif;
+        }
+        .timer {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .timer-card {
+            background: linear-gradient(to bottom, #ff69b4, #ff1493);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            min-width: 80px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .timer-card .number {
+            font-size: 2em;
+            font-weight: bold;
+            font-family: 'Amiri', serif;
+        }
+        .timer-card .label {
+            font-size: 0.8em;
+        }
+        .gallery-item {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .gallery-item img {
+            width: 200px;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .gallery-item img:hover {
+            transform: scale(1.05);
+        }
+        .gallery-item p {
+            margin-top: 10px;
+            font-size: 0.9em;
+            font-family: 'Amiri', serif;
+        }
+        .typing-effect {
+            font-size: 1.2em;
+            text-align: center;
+            margin: 20px 0;
+            white-space: pre-wrap;
+            overflow: hidden;
+            border-right: 2px solid #ff69b4;
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            0%, 50% { border-color: transparent; }
+            51%, 100% { border-color: #ff69b4; }
+        }
+        .video-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin: 20px 0;
+            align-items: center;
+        }
+        .video-item {
+            text-align: center;
+        }
+        .video-item iframe {
+            width: 90%;
+            max-width: 500px;
+            aspect-ratio: 16 / 9;
+            border: 2px solid #ff69b4;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .video-item p {
+            margin-top: 10px;
+            font-size: 0.9em;
+            font-family: 'Amiri', serif;
+        }
+        .heart {
+            position: absolute;
+            font-size: 2em;
+            color: #ff69b4;
+            pointer-events: none;
+            animation: fly 2s ease-out forwards;
+        }
+        @keyframes fly {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(1) translate(var(--tx), var(--ty)); opacity: 0; }
+        }
+        .bg-music {
+            width: 0;
+            height: 0;
+            visibility: hidden;
+            position: absolute;
+        }
+        @media (max-width: 768px) {
+            .gallery-item img {
+                width: 150px;
+                height: 150px;
+            }
+            .timer-card {
+                min-width: 60px;
+                padding: 15px;
+            }
+            .timer-card .number {
+                font-size: 1.5em;
+            }
+            .typing-effect {
+                font-size: 1em;
+            }
+            .gallery-item p {
+                font-size: 0.8em;
+            }
+            .video-item iframe {
+                width: 90%;
+                max-width: 500px;
+            }
+            .video-item p {
+                font-size: 0.8em;
+            }
+            .welcome-message {
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body onclick="burstHearts(event)">
+    <div class="login-container" id="login">
+        <div class="login-form">
+            <div class="title">Islam & Hor</div>
+            <h2>افتحي الباسورد يحور قلبي</h2>
+            <input type="password" id="password" placeholder="فكري يبقرة">
+            <div class="error" id="error">افتكري أحسن أزعل منك وأنتي حرة</div>
+            <br>
+            <button onclick="checkPassword()">ادخلي برجلك اليمين</button>
+            <div class="hint">الباسورد عبارة عن حاجة مميزة بينا، أو يوم مهم بينا، أو حاجة ممكن نكون زعلنا من بعض بسببها، أو كلمة بنحب نقولها لبعض كتير</div>
+        </div>
+    </div>
+    <div class="content" id="content">
+        <!-- موسيقى خلفية مخفية -->
+        <iframe class="bg-music" src="https://www.youtube.com/embed/N2FWj0EvcqM?autoplay=1&mute=0&loop=1&playlist=N2FWj0EvcqM" allowfullscreen></iframe>
+        <h1 style="text-align: center; font-family: 'Amiri', serif;">مرحباً بك في عالم الحب</h1>
+        <div class="welcome-message">حمد لله على السلامة يا حبيبتي.. أخيراً عرفتي الباسورد</div>
+        <!-- العداد الزمني -->
+        <div class="timer" id="timer">
+            <div class="timer-card">
+                <div class="number" id="days">0</div>
+                <div class="label">أيام</div>
+            </div>
+            <div class="timer-card">
+                <div class="number" id="hours">0</div>
+                <div class="label">ساعات</div>
+            </div>
+            <div class="timer-card">
+                <div class="number" id="minutes">0</div>
+                <div class="label">دقائق</div>
+            </div>
+            <div class="timer-card">
+                <div class="number" id="seconds">0</div>
+                <div class="label">ثواني</div>
+            </div>
+        </div>
+        <!-- الصورة الأولى -->
+        <div class="gallery-item">
+            <img src="https://i.ibb.co/MDx241HY/1000029688.jpg" alt="صورة العين">
+            <p>العين دي متتنسيش العين دي جوه قلبي</p>
+        </div>
+        <!-- الرسالة المطولة -->
+        <div class="typing-effect" id="typing"></div>
+        <!-- قسم الفيديوهات -->
+        <div class="video-section">
+            <div class="video-item">
+                <iframe src="https://drive.google.com/file/d/1c4FLO56stQKJiT3gn6ZKkdozgtpX5N6S/preview" allow="autoplay" frameborder="0" allowfullscreen></iframe>
+                <p>هنكتب الكتاب تاني 😂</p>
+            </div>
+            <div class="video-item">
+                <iframe src="https://drive.google.com/file/d/19dvZgKGqtz_JwRnPTaDJjdNhOzinycAz/preview" allow="autoplay" frameborder="0" allowfullscreen></iframe>
+                <p>دا كان اول فديو انزلهولك</p>
+            </div>
+            <div class="video-item">
+                <iframe src="https://drive.google.com/file/d/1HWVMjV-xmU84uBbHFWVHByYRuAfeE1hJ/preview" allow="autoplay" frameborder="0" allowfullscreen></iframe>
+                <p>دا يوم رأس السنه</p>
+            </div>
+        </div>
+        <!-- الصورة الأخيرة -->
+        <div class="gallery-item">
+            <img src="https://i.ibb.co/XrRSvgQh/1000029687.jpg" alt="الصورة الأخيرة">
+            <p>ايوا دي مش صورنا بس هعتبرها لينا</p>
+        </div>
+        <p style="text-align: center; font-size: 1.2em;">هذه الصفحة مليئة بالحب والرومانسية. استمتع بالتأثيرات والعداد الزمني!</p>
+    </div>
+
+    <script>
+        const password = "15/12"; // كلمة السر
+        const startDate = new Date('2025-12-15T00:00:00'); // تاريخ البداية الساعة 12:00 صباحاً
+        let typingIndex = 0;
+        const typingText = "يا حور يا قلبي يا أغلى حاجة في الدنيا دي كلها، عيد الحب ده مش بس يوم في السنة، ده كل يوم أنا بعيشه معاكي بجد. أنا مش عارف أقولك إزاي قلبي لما بيشوفك بيخفق، ولا لما بتضحكي الدنيا بتكبر في عيني، ولا لما بتبصيلي بنظرتك دي بحس إني ملك الدنيا كلها. يا أم خديجة يا حلوة، إنتِ مش بس حبيبتي، إنتِ اللي خليتيني أحس إن الحياة ليها طعم تاني خالص. قبل ما أعرفك كنت عايش عادي، دلوقتي بقيت عايش عشان أشوف ابتسامتك الصبح، عشان أسمع صوتك وأنا بنام، عشان أحلم بيكي وأنا صاحي. إنتِ اللي بتخلّي الدنيا تهدى لما بتكوني جنبي، واللي بتخلّيني أضحك من قلبي حتى لو الدنيا مقلوبة. حور يا بنت الناس الحلوة، إنتِ مش بس جميلة من بره، إنتِ قلبك ده اللي بيخلّيني أقول ربنا يديمك عليا ويخليكي ليا طول العمر. أنا مش عارف أكتب كلام كفاية يوصّف إنتِ إزاي غيرتي حياتي، بس أقدر أقولك إنك كل يوم بتزودي في قلبي حب أكتر من اللي قبله. عيد حب سعيد يا أم خديجة يا أجمل حور في الدنيا، أوعدك إني هفضل أحبك أكتر كل يوم، وأدلعك وأخاف عليكي وأخلّيكي تضحكي حتى لو الدنيا كلها زعلانة. إنتِ مش بس حبيبتي، إنتِ نصّي التاني، إنتِ اللي بكملّك بقيت كامل، ومن غيرك أنا ناقص. بحبك يا حور، بحبك أوي أوي أوي، وبحبك أكتر من أي كلام ممكن أقوله. كل سنة وإنتِ طيبة يا أجمل حاجة حصلتلي في الحياة دي كلها. 🖤"; // الرسالة الجديدة
+        const typingElement = document.getElementById('typing');
+        const loginContainer = document.getElementById('login');
+        const content = document.getElementById('content');
+        const errorElement = document.getElementById('error');
+
+        function checkPassword() {
+            const input = document.getElementById('password').value;
+            if (input === password) {
+                loginContainer.classList.add('hidden');
+                content.classList.add('show');
+                startTyping();
+                startTimer();
+                errorElement.style.display = 'none'; // إخفاء الخطأ إذا كان صحيحاً
+            } else {
+                errorElement.style.display = 'block'; // إظهار الخطأ
+            }
+        }
+
+        function startTyping() {
+            if (typingIndex < typingText.length) {
+                typingElement.textContent += typingText.charAt(typingIndex);
+                typingIndex++;
+                setTimeout(startTyping, 50); // سرعة أسرع قليلاً للنص الطويل
+            }
+        }
+
+        function startTimer() {
+            setInterval(() => {
+                const now = new Date();
+                const diff = now - startDate;
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+                document.getElementById('days').textContent = days;
+                document.getElementById('hours').textContent = hours;
+                document.getElementById('minutes').textContent = minutes;
+                document.getElementById('seconds').textContent = seconds;
+            }, 1000);
+        }
+
+        function burstHearts(event) {
+            if (event.target.tagName !== 'BUTTON' && event.target.tagName !== 'INPUT') { // تجنب الضغط على العناصر التفاعلية
+                for (let i = 0; i < 10; i++) {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart';
+                    heart.textContent = '❤️';
+                    const size = Math.random() * 2 + 1; // أحجام عشوائية
+                    heart.style.fontSize = `${size}em`;
+                    heart.style.left = `${event.clientX}px`;
+                    heart.style.top = `${event.clientY}px`;
+                    const tx = (Math.random() - 0.5) * 200; // اتجاه عشوائي أفقي
+                    const ty = -Math.random() * 200 - 50; // اتجاه عشوائي عمودي
+                    heart.style.setProperty('--tx', `${tx}px`);
+                    heart.style.setProperty('--ty', `${ty}px`);
+                    document.body.appendChild(heart);
+                    setTimeout(() => {
+                        document.body.removeChild(heart);
+                    }, 2000);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
